@@ -18,7 +18,7 @@ def calculer_positions(prix, court=20, long=100):
     positions = (mm_courte > mm_longue).astype(int)
     return positions
 
-
+# Exécution directe : vérification et visualisation de la stratégie
 if __name__ == "__main__":
     prix = charger_prix()
     positions = calculer_positions(prix)
