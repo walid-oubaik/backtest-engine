@@ -11,7 +11,7 @@ def charger_prix(chemin=chemin_donnees):
     prix = donnees["Close"]
     return prix
 
-
+# Exécution directe : vérification de la qualité des données
 if __name__ == "__main__":
     prix = charger_prix()
     print("Nombre de jours :", len(prix))

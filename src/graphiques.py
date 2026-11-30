@@ -19,7 +19,7 @@ def tracer_prix(prix):
     fig.savefig(dossier_figures / "prix_cac40.png", dpi=150)
     plt.show()
 
-
+# Exécution directe : tracé du prix de clôture
 if __name__ == "__main__":
     prix = charger_prix()
     tracer_prix(prix)

@@ -11,7 +11,7 @@ def calculer_rendements(prix):
     rendements = (prix - prix.shift(1)) / prix.shift(1)
     return rendements.dropna()
 
-
+# Exécution directe : statistiques et histogramme des rendements
 if __name__ == "__main__":
     prix = charger_prix()
     rendements = calculer_rendements(prix)
