@@ -13,3 +13,29 @@ def simuler_portefeuille(rendements, positions, capital_initial=1000):
     rendements_strategie = (positions.shift(1) * rendements).dropna()
     valeur = capital_initial * (1 + rendements_strategie).cumprod()
     return valeur
+
+
+# Exécution directe : simulation et courbes de capital
+if __name__ == "__main__":
+    prix = charger_prix()
+    rendements = calculer_rendements(prix)
+    positions = calculer_positions(prix)
+
+    valeur_strategie = simuler_portefeuille(rendements, positions)
+    valeur_buy_hold = 1000 * (1 + rendements).cumprod()
+
+    print("Valeur finale stratégie (€) :", round(valeur_strategie.iloc[-1], 2))
+    print("Valeur finale buy and hold (€) :", round(valeur_buy_hold.iloc[-1], 2))
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(valeur_buy_hold, color="#888888", linewidth=1.2, label="Buy and hold")
+    ax.plot(valeur_strategie, color="#2a6fdb", linewidth=1.5, label="Stratégie 20/100")
+    ax.set_title("Évolution de 1 000 € investis sur le CAC 40 (2010-2026)")
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Valeur du portefeuille (€)")
+    ax.legend()
+    ax.grid(alpha=0.3)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(dossier_figures / "courbes_capital.png", dpi=150)
+    plt.show()
