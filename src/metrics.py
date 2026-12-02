@@ -30,3 +30,20 @@ def perte_maximale(valeur):
     sommet = valeur.cummax()
     baisse = valeur / sommet - 1
     return baisse.min()
+# Exécution directe : tableau des mesures pour la stratégie et le buy and hold
+if __name__ == "__main__":
+    prix = charger_prix()
+    rendements = calculer_rendements(prix)
+    positions = calculer_positions(prix)
+
+    portefeuilles = {
+        "Stratégie 20/100": simuler_portefeuille(rendements, positions),
+        "Buy and hold": 1000 * (1 + rendements).cumprod(),
+    }
+
+    for nom, valeur in portefeuilles.items():
+        print(nom)
+        print("  Rendement annuel (%) :", round(rendement_annuel(valeur) * 100, 2))
+        print("  Volatilité annuelle (%) :", round(volatilite_annuelle(valeur) * 100, 2))
+        print("  Ratio de Sharpe :", round(ratio_sharpe(valeur), 2))
+        print("  Perte maximale (%) :", round(perte_maximale(valeur) * 100, 2))
