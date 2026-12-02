@@ -1,5 +1,7 @@
 # Calcule les mesures de performance et de risque à partir de la valeur d'un portefeuille
+from pathlib import Path
 import numpy as np
+import pandas as pd
 from data_loader import charger_prix
 from returns import calculer_rendements
 from strategy import calculer_positions
@@ -30,6 +32,8 @@ def perte_maximale(valeur):
     sommet = valeur.cummax()
     baisse = valeur / sommet - 1
     return baisse.min()
+
+
 # Exécution directe : tableau des mesures pour la stratégie et le buy and hold
 if __name__ == "__main__":
     prix = charger_prix()
@@ -41,9 +45,19 @@ if __name__ == "__main__":
         "Buy and hold": 1000 * (1 + rendements).cumprod(),
     }
 
+    lignes = []
     for nom, valeur in portefeuilles.items():
-        print(nom)
-        print("  Rendement annuel (%) :", round(rendement_annuel(valeur) * 100, 2))
-        print("  Volatilité annuelle (%) :", round(volatilite_annuelle(valeur) * 100, 2))
-        print("  Ratio de Sharpe :", round(ratio_sharpe(valeur), 2))
-        print("  Perte maximale (%) :", round(perte_maximale(valeur) * 100, 2))
+        lignes.append({
+            "Portefeuille": nom,
+            "Rendement annuel (%)": round(rendement_annuel(valeur) * 100, 2),
+            "Volatilité annuelle (%)": round(volatilite_annuelle(valeur) * 100, 2),
+            "Ratio de Sharpe": round(ratio_sharpe(valeur), 2),
+            "Perte maximale (%)": round(perte_maximale(valeur) * 100, 2),
+        })
+
+    tableau = pd.DataFrame(lignes)
+    print(tableau.to_string(index=False))
+
+    dossier_resultats = Path(__file__).parent.parent / "resultats"
+    dossier_resultats.mkdir(exist_ok=True)
+    tableau.to_csv(dossier_resultats / "mesures.csv", index=False)
