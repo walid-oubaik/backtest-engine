@@ -8,9 +8,12 @@ from strategy import calculer_positions
 dossier_figures = Path(__file__).parent.parent / "figures"
 
 
-def simuler_portefeuille(rendements, positions, capital_initial=1000):
-    """Renvoie la valeur du portefeuille chaque jour : la position décidée la veille s'applique au rendement du jour."""
-    rendements_strategie = (positions.shift(1) * rendements).dropna()
+def simuler_portefeuille(rendements, positions, capital_initial=1000, frais=0.0):
+    """Renvoie la valeur du portefeuille chaque jour : la position décidée la veille s'applique au rendement du jour.
+    frais : coût de chaque achat ou vente, en fraction du capital (0.001 = 0,1 %)."""
+    positions_appliquees = positions.shift(1)
+    changements = positions_appliquees.diff().abs().fillna(0)
+    rendements_strategie = (positions_appliquees * rendements - frais * changements).dropna()
     valeur = capital_initial * (1 + rendements_strategie).cumprod()
     return valeur
 
