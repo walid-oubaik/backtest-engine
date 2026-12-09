@@ -43,3 +43,55 @@ def creer_table(connexion):
             perte_max REAL
         )
     """)
+
+
+# Exécution directe : test de toutes les combinaisons et requêtes SQL
+if __name__ == "__main__":
+    prix = charger_prix()
+    rendements = calculer_rendements(prix)
+
+    chemin_base.parent.mkdir(exist_ok=True)
+    connexion = sqlite3.connect(chemin_base)
+    creer_table(connexion)
+
+    for court in MOYENNES_COURTES:
+        for long in MOYENNES_LONGUES:
+            if court >= long:
+                continue
+            positions = calculer_positions(prix, court, long)
+            valeur = simuler_portefeuille(rendements, positions, frais=FRAIS)
+            for periode, (debut, fin) in PERIODES.items():
+                m = mesurer(valeur[debut:fin])
+                connexion.execute(
+                    "INSERT INTO resultats VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (court, long, periode, m["rendement"], m["volatilite"], m["sharpe"], m["perte_max"]),
+                )
+    connexion.commit()
+
+    print("Les 5 meilleures combinaisons sur la période d'apprentissage (2010-2018) :")
+    top = pd.read_sql_query("""
+        SELECT court, long, rendement, volatilite, sharpe, perte_max
+        FROM resultats
+        WHERE periode = 'apprentissage'
+        ORDER BY sharpe DESC
+        LIMIT 5
+    """, connexion)
+    print(top.to_string(index=False))
+
+    meilleure = top.iloc[0]
+    court, long = int(meilleure["court"]), int(meilleure["long"])
+
+    print(f"\nLa meilleure ({court}/{long}) sur la période de test (2019-2026) :")
+    test = pd.read_sql_query(
+        "SELECT court, long, periode, rendement, volatilite, sharpe, perte_max "
+        "FROM resultats WHERE court = ? AND long = ? ORDER BY periode",
+        connexion, params=(court, long),
+    )
+    print(test.to_string(index=False))
+
+    valeur_buy_hold = 1000 * (1 + rendements).cumprod()
+    debut, fin = PERIODES["test"]
+    print("\nBuy and hold sur la période de test (2019-2026) :")
+    print(pd.DataFrame([mesurer(valeur_buy_hold[debut:fin])]).to_string(index=False))
+
+    connexion.close()
