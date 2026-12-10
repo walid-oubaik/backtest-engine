@@ -1,6 +1,7 @@
 # Teste plusieurs combinaisons de moyennes mobiles : choix sur 2010-2018, validation sur 2019-2026
 from pathlib import Path
 import sqlite3
+import matplotlib.pyplot as plt
 import pandas as pd
 from data_loader import charger_prix
 from returns import calculer_rendements
@@ -8,7 +9,9 @@ from strategy import calculer_positions
 from backtest import simuler_portefeuille
 from metrics import rendement_annuel, volatilite_annuelle, ratio_sharpe, perte_maximale
 
-chemin_base = Path(__file__).parent.parent / "resultats" / "backtests.db"
+dossier_projet = Path(__file__).parent.parent
+dossier_figures = dossier_projet / "figures"
+chemin_base = dossier_projet / "resultats" / "backtests.db"
 
 PERIODES = {
     "apprentissage": ("2010-01-01", "2018-12-31"),
@@ -93,5 +96,33 @@ if __name__ == "__main__":
     debut, fin = PERIODES["test"]
     print("\nBuy and hold sur la période de test (2019-2026) :")
     print(pd.DataFrame([mesurer(valeur_buy_hold[debut:fin])]).to_string(index=False))
+
+    comparaison = pd.read_sql_query("""
+        SELECT a.court, a.long,
+               a.sharpe AS sharpe_apprentissage,
+               t.sharpe AS sharpe_test
+        FROM resultats a
+        JOIN resultats t ON a.court = t.court AND a.long = t.long
+        WHERE a.periode = 'apprentissage' AND t.periode = 'test'
+        ORDER BY a.sharpe DESC
+    """, connexion)
+    comparaison.to_csv(chemin_base.parent / "optimisation.csv", index=False)
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.scatter(comparaison["sharpe_apprentissage"], comparaison["sharpe_test"], color="#2a6fdb", s=60)
+    for _, ligne in comparaison.iterrows():
+        ax.annotate(f"{int(ligne['court'])}/{int(ligne['long'])}",
+                    (ligne["sharpe_apprentissage"], ligne["sharpe_test"]),
+                    textcoords="offset points", xytext=(6, 4), fontsize=9)
+    ax.axhline(0, color="#888888", linewidth=1)
+    ax.axvline(0, color="#888888", linewidth=1)
+    ax.set_title("Ratio de Sharpe : apprentissage (2010-2018) vs test (2019-2026)")
+    ax.set_xlabel("Sharpe sur la période d'apprentissage")
+    ax.set_ylabel("Sharpe sur la période de test")
+    ax.grid(alpha=0.3)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(dossier_figures / "surapprentissage.png", dpi=150)
+    plt.show()
 
     connexion.close()
