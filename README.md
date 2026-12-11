@@ -1,6 +1,6 @@
 # Backtest d'une stratégie de moyennes mobiles sur le CAC 40
 
-![Tests](https://github.com/walid-oubaik/backtest-engine/actions/workflows/tests.yml/badge.svg)
+[![Tests](https://github.com/walid-oubaik/backtest-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/walid-oubaik/backtest-engine/actions/workflows/tests.yml)
 
 Ce projet teste en Python, sur les données réelles du CAC 40 de 2010 à 2026, une stratégie de trading simple : le **croisement de deux moyennes mobiles**. Il la compare à la stratégie la plus simple qui soit, le **buy and hold** (acheter au début et ne plus rien faire).
 
