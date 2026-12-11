@@ -310,6 +310,7 @@ Ces résultats dépendent d'hypothèses simplificatrices, qu'il faut connaître 
 6. **Exécution au cours de clôture.** On suppose que l'on peut acheter ou vendre exactement au prix de clôture du jour où le signal apparaît.
 7. **Peu de données pour juger un Sharpe.** Sur 8 à 9 ans, l'incertitude sur un ratio de Sharpe proche de 0 est d'environ $1/\sqrt{\text{nombre d'années}}$ (approximation théorique, non calculée par le code : comme pour une moyenne, l'erreur diminue avec la racine de la quantité de données), soit **±0,33** en apprentissage et **±0,36** en test. Les écarts entre réglages (par exemple 0,16 contre −0,16) **ne sont donc pas statistiquement significatifs**.
 8. **Un seul marché, une seule histoire.** Tous les résultats viennent d'un seul indice sur une seule période. Le surapprentissage observé est un exemple, pas une loi générale.
+9.  **Période de démarrage.** La moyenne sur 100 jours n'existe qu'à partir du 25 mai 2010 : avant cette date, la stratégie reste forcément hors du marché, alors que le buy and hold est investi dès le 4 janvier. Le CAC 40 ayant baissé de 4 014 à 3 331 points (−17 %) pendant ces premiers mois, la comparaison avantage légèrement la stratégie ; la conclusion (le buy and hold fait mieux) n'en est que renforcée.
 
 ---
 
