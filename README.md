@@ -50,7 +50,7 @@ Pour y répondre honnêtement, le projet :
 - vérifie si un réglage optimisé sur le passé fonctionne encore sur des **données qu'il n'a jamais vues** ;
 - contrôle les calculs avec des **tests automatisés**.
 
-La stratégie de croisement de moyennes mobiles et sa comparaison avec le buy and hold ont été étudiées dans un cours de finance quantitative de **Quantara**. Ce projet reprend cette idée et l'étend : frais de transaction, analyse des pertes maximales, séparation apprentissage/test, base de données SQL et tests automatisés.
+La stratégie de croisement de moyennes mobiles et sa comparaison avec le buy and hold ont été étudiées dans un cours de finance quantitative de *Quantra**. Ce projet reprend cette idée et l'étend : frais de transaction, analyse des pertes maximales, séparation apprentissage/test, base de données SQL et tests automatisés.
 
 ---
 
